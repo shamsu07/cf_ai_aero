@@ -2,6 +2,8 @@
 
 Aero is a self-service lab for webhook delivery on Cloudflare. Describe a temporary queue in chat, approve the resource plan, and verify how a test consumer handles successful, transiently failing, and permanently failing events.
 
+[Open the hosted lab](https://cf-ai-aero.shamsuddeenks.workers.dev/)
+
 The reviewer uses **Simulation** by default. Workers AI still interprets the request, and Cloudflare Workflows and Durable Objects still run the state machine. Queue creation and delivery are simulated in that mode. **Live Cloudflare** uses real queues and requires an operator key.
 
 ## Try it

@@ -42,3 +42,11 @@ Codex proposed switching the first workload to a temporary webhook queue with de
 > If there are codes in this project keep a clean github commit history(from myself as author with short commit messages), proper README.md etc. The code should be clean and should display my engineering skills. Use python as language if needed. Go throguh cloudflare docs for more info.
 >
 > Let me know once this done.
+
+## Deployment and verification
+
+> give me step by step instruction on what to do or tell what to authorize once you have done rest of the steps so I can approve
+
+> I clicked deploy, you can check now
+
+The user initiated the Cloudflare build. Codex aligned the Wrangler project and consumer names with the Worker selected in the dashboard and verified the hosted simulation with Workers AI.
