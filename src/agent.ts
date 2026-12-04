@@ -2,7 +2,7 @@ import { Agent } from "agents";
 import {
   LabError, applyInterpretation, approvePlan, createPlan, isActive, shouldRetry,
   type Draft, type Message, type Mode, type Plan, type Run,
-  type TestCase, type TestMessage, type TimelineEvent, type WorkflowParams,
+  type TestCase, type TestMessage, type TestPayload, type TimelineEvent, type WorkflowParams,
 } from "./domain.ts";
 import { interpret } from "./model.ts";
 import { queueClient } from "./queues.ts";
@@ -10,6 +10,7 @@ import { queueClient } from "./queues.ts";
 type TestRun = {
   message: TestMessage;
   status: "pending" | "processed" | "dead-letter" | "unconfirmed";
+  deadLetterPayload?: TestPayload;
 };
 type Lab = {
   draft: Draft;
@@ -56,7 +57,7 @@ export class LabAgent extends Agent<Env> {
     return {
       messages, draft, plan, run, timeline,
       tests: Object.fromEntries(Object.entries(tests).map(([scenario, test]) => [scenario, {
-        eventId: test.message.eventId, status: test.status,
+        eventId: test.message.eventId, status: test.status, deadLetterPayload: test.deadLetterPayload,
       }])),
     };
   }
@@ -150,7 +151,7 @@ export class LabAgent extends Agent<Env> {
 
   approvedRun(runId: string) {
     const run = this.lab().run;
-    if (run?.plan.id !== runId) throw new Error("The approved run could not be found.");
+    if (run?.plan.id !== runId) throw new LabError(404, "The approved run could not be found.");
     return run;
   }
 
@@ -200,7 +201,11 @@ export class LabAgent extends Agent<Env> {
       throw new LabError(409, "The sandbox is unavailable for test delivery.");
     }
     if (lab.tests[scenario]) return this.snapshot();
-    const message = { ...params, eventId: crypto.randomUUID(), scenario };
+    const eventId = crypto.randomUUID();
+    const message: TestMessage = {
+      ...params, eventId, scenario,
+      payload: { type: "order.created", orderId: `demo-${eventId.slice(0, 8)}` },
+    };
     lab.tests[scenario] = { message, status: "pending" };
     this.save(lab);
     this.append(params.runId, `${message.eventId}:queued`, "Test event prepared", `${scenario} · ${message.eventId}`);
@@ -241,7 +246,7 @@ export class LabAgent extends Agent<Env> {
     if (attempt <= run.plan.retries) {
       await this.schedule(1, "simulateDelivery", { message, attempt: attempt + 1 });
     } else {
-      this.finishTest(message, true);
+      this.finishTest(message, message.payload);
     }
   }
 
@@ -249,22 +254,24 @@ export class LabAgent extends Agent<Env> {
     const lab = this.lab();
     if (lab.run?.plan.id !== message.runId || lab.run.phase !== "ready" || !lab.run.deadLetter ||
       lab.tests[message.scenario]?.status !== "pending") return;
-    if (await queueClient(this.env).contains(lab.run.deadLetter, message.eventId)) {
-      this.finishTest(message, true);
+    const payload = await queueClient(this.env).readDeadLetter(lab.run.deadLetter, message.eventId).catch(() => undefined);
+    if (payload) {
+      this.finishTest(message, payload);
     } else if (attempt < 12) {
       await this.schedule(3, "inspectDeadLetter", { message, attempt: attempt + 1 });
     } else {
-      this.finishTest(message, false);
+      this.finishTest(message);
     }
   }
 
-  private finishTest(message: TestMessage, found: boolean) {
+  private finishTest(message: TestMessage, deadLetterPayload?: TestPayload) {
     const lab = this.lab();
     const test = lab.tests[message.scenario];
     if (lab.run?.plan.id !== message.runId || test?.message.eventId !== message.eventId || test.status !== "pending") return;
-    test.status = found ? "dead-letter" : "unconfirmed";
+    test.status = deadLetterPayload ? "dead-letter" : "unconfirmed";
+    test.deadLetterPayload = deadLetterPayload;
     this.save(lab);
-    this.append(message.runId, `${message.eventId}:result`, found ? "Dead-letter event found" : "Delivery unconfirmed",
+    this.append(message.runId, `${message.eventId}:result`, deadLetterPayload ? "Dead-letter event found" : "Delivery unconfirmed",
       `${message.scenario} · ${message.eventId}`);
   }
 }

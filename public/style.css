@@ -76,6 +76,9 @@ dd.code { font: .72rem/1.55 var(--mono); }
 .tests, .run { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 15px; }
 .test-controls { display: flex; flex-wrap: wrap; gap: 6px; margin: 9px 0 3px; }
 .test-status { margin: 6px 0 0; color: var(--subtle); overflow-wrap: anywhere; font: .73rem/1.4 var(--mono); }
+.payload { margin: 7px 0; color: var(--green); font-size: .78rem; }
+.payload summary { cursor: pointer; }
+.payload pre { background: #eef0e8; border-radius: 6px; padding: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .run-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .timeline { list-style: none; padding: 0; margin: 14px 0 0; }
 .timeline li { margin-left: 4px; padding: 0 0 13px 15px; border-left: 1px solid #c8d4c6; position: relative; }

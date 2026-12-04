@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type Resource, type TestMessage } from "./domain.ts";
+import { testMessageSchema, type Resource, type TestMessage } from "./domain.ts";
 
 const resourceSchema = z.object({
   queue_id: z.string().regex(/^[a-f0-9]{32}$/i),
@@ -125,21 +125,21 @@ export class QueueClient {
     });
   }
 
-  async contains(queue: Resource, eventId: string) {
+  async readDeadLetter(queue: Resource, eventId: string) {
     const response = await this.request(`/${queue.id}/messages/peek`, "POST", { batch_size: 10 });
     const result = z.object({
       messages: z.array(z.object({ body: z.string() })).optional(),
     }).parse(response?.result);
-    return (result.messages ?? []).some(({ body }) => {
+    for (const { body } of result.messages ?? []) {
       for (const decode of [() => body, () => atob(body)]) {
         try {
-          if (JSON.parse(decode())?.eventId === eventId) return true;
+          const message = testMessageSchema.safeParse(JSON.parse(decode()));
+          if (message.success && message.data.eventId === eventId) return message.data.payload;
         } catch {
           // The API can return text or base64-encoded JSON.
         }
       }
-      return false;
-    });
+    }
   }
 }
 

@@ -59,9 +59,16 @@ test("cleanup verifies identity before issuing a delete", async () => {
 });
 
 test("dead-letter evidence is matched by the test event ID", async () => {
+  const event = {
+    session: "0".repeat(64),
+    runId: "a50a2b4f-2d90-4dd6-a9b9-564c694a14a3",
+    eventId: "a4a8c4df-a7d6-4236-bad9-768aace5186f",
+    scenario: "fail",
+    payload: { type: "order.created", orderId: "demo-a4a8c4df" },
+  };
   const client = new QueueClient("test-account", "test-token", async () => response({
-    messages: [{ body: btoa(JSON.stringify({ eventId: "matching-event" })) }],
+    messages: [{ body: btoa(JSON.stringify(event)) }],
   }));
-  assert.equal(await client.contains(queue, "matching-event"), true);
-  assert.equal(await client.contains(queue, "unrelated-event"), false);
+  assert.deepEqual(await client.readDeadLetter(queue, event.eventId), event.payload);
+  assert.equal(await client.readDeadLetter(queue, "unrelated-event"), undefined);
 });

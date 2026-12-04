@@ -47,7 +47,7 @@ npm run deploy
 
 Wrangler provisions the bindings from [wrangler.jsonc](wrangler.jsonc). If deploying through Workers Builds, import the repository, keep the Worker name `aero-webhook-lab`, and deploy with `npm run deploy`.
 
-For local runtime development use `npm run dev`. To use Workers AI locally, configure Wrangler's [remote binding](https://developers.cloudflare.com/workers/development-testing/#remote-bindings) for `AI` and sign in to Cloudflare. Unit tests and the dry-run build don't need cloud credentials.
+For local runtime development use `npm run dev` after signing in. Wrangler connects the Workers AI binding to Cloudflare. The integration test substitutes a deterministic model fixture and runs the Agent and Workflow locally without account credentials.
 
 ### Enable Live Cloudflare
 
@@ -65,6 +65,7 @@ Enter the operator key under **Operator access** and select live mode before app
 
 ```sh
 npm run check
+npm run test:integration
 npm run deploy -- --dry-run --outdir .wrangler/build
 AERO_URL=https://your-lab.workers.dev node scripts/smoke.mjs
 ```

@@ -48,8 +48,16 @@ try {
   assert.notEqual(complete.plan.id, revised.plan.id);
   await request("approve", { planId: complete.plan.id, live, injectFault: true }, 409);
   assert.equal((await request("lab")).run, null);
+  const isolated = await fetch(new URL("/api/lab", base));
+  const fresh = await isolated.json();
+  assert.equal(fresh.plan, null);
+  assert.deepEqual(fresh.messages, []);
 
   runId = revised.plan.id;
+  if (!live) {
+    await request("approve", { planId: runId, live: true, injectFault: true }, 403);
+    assert.equal((await request("lab")).run, null);
+  }
   const approvals = await Promise.all([
     request("approve", { planId: runId, live, injectFault: true }),
     request("approve", { planId: runId, live, injectFault: true }),
@@ -67,6 +75,7 @@ try {
     tests.success?.status === "processed" && tests.fail?.status === "dead-letter");
   const failureId = verified.tests.fail.eventId;
   assert.equal(verified.timeline.filter((event) => event.label === "Delivery failed" && event.detail.includes(failureId)).length, 3);
+  assert.deepEqual(verified.tests.fail.deadLetterPayload, { type: "order.created", orderId: `demo-${failureId.slice(0, 8)}` });
   console.log(`Verified processed event and dead-letter event ${failureId} after 3 failed delivery attempts`);
 
   await request("cleanup", { runId });

@@ -9,6 +9,7 @@
     "types": "wrangler types",
     "typecheck": "npm run types && tsc --noEmit && node --check public/app.js",
     "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test:integration": "node scripts/integration.mjs",
     "check": "npm run typecheck && npm test",
     "deploy": "wrangler deploy"
   },

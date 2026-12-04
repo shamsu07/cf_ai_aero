@@ -81,7 +81,7 @@ function render() {
   const active = run && ["approved", "provisioning", "ready", "cleaning", "cleanup_failed"].includes(run.phase);
   const ready = run?.phase === "ready" && run.expiresAt > Date.now();
   byId("mode").replaceChildren(node("span", "", "signal"), document.createTextNode(
-    (active ? run.mode === "cloudflare" : live.checked) ? " Live Cloudflare" : " Simulation",
+    (run && (active || run.plan.id === plan?.id) ? run.mode === "cloudflare" : live.checked) ? " Live Cloudflare" : " Simulation",
   ));
   byId("phase").textContent = run ? statusLabels[run.phase] : plan ? "Approval required" : "Waiting for a plan";
   renderMessages();
@@ -96,10 +96,25 @@ function render() {
   for (const button of document.querySelectorAll("[data-scenario]")) {
     button.disabled = actionPending || !ready || Boolean(tests[button.dataset.scenario]);
   }
-  const testRows = Object.entries(tests).map(([scenario, result]) =>
-    node("p", `${caseLabels[scenario]} · ${result.status} · ${result.eventId}`, "test-status"),
-  );
-  byId("test-results").replaceChildren(...testRows);
+  const results = byId("test-results");
+  const signature = JSON.stringify(tests);
+  if (results.dataset.signature !== signature) {
+    results.dataset.signature = signature;
+    const expanded = new Set([...results.querySelectorAll("details[open]")].map((item) => item.dataset.event));
+    const testRows = Object.entries(tests).map(([scenario, result]) => {
+      const row = node("div");
+      row.append(node("p", `${caseLabels[scenario]} · ${result.status} · ${result.eventId}`, "test-status"));
+      if (result.deadLetterPayload) {
+        const detail = node("details", "", "payload");
+        detail.dataset.event = result.eventId;
+        detail.open = expanded.has(result.eventId);
+        detail.append(node("summary", "Inspect dead-letter payload"), node("pre", JSON.stringify(result.deadLetterPayload, null, 2)));
+        row.append(detail);
+      }
+      return row;
+    });
+    results.replaceChildren(...testRows);
+  }
   const items = timeline.map((event) => {
     const item = node("li");
     const time = new Date(event.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -173,7 +188,8 @@ async function refresh() {
   } catch (error) {
     if (!snapshot) notice(error.message);
   } finally {
-    setTimeout(refresh, snapshot ? 1700 : 3500);
+    const running = ["approved", "provisioning", "ready", "cleaning"].includes(snapshot?.run?.phase);
+    setTimeout(refresh, running ? 1700 : 5000);
   }
 }
 void refresh();

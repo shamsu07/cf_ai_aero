@@ -47,14 +47,21 @@ export type TimelineEvent = {
 export type Message = { role: "user" | "assistant"; content: string };
 export type TestCase = "success" | "retry" | "fail";
 
+const payloadSchema = z.strictObject({
+  type: z.literal("order.created"),
+  orderId: z.string().regex(/^demo-[a-f0-9]{8}$/),
+});
+
 export const testMessageSchema = z.strictObject({
   session: z.string().regex(/^[a-f0-9]{64}$/),
   runId: z.uuid(),
   eventId: z.uuid(),
   scenario: z.enum(["success", "retry", "fail"]),
+  payload: payloadSchema,
 });
 
 export type TestMessage = z.infer<typeof testMessageSchema>;
+export type TestPayload = z.infer<typeof payloadSchema>;
 export type WorkflowParams = { session: string; runId: string };
 
 export class LabError extends Error {
