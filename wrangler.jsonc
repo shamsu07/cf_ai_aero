@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "aero-webhook-lab",
+  "name": "cf-ai-aero",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-04",
   "compatibility_flags": ["nodejs_compat"],
@@ -20,5 +20,5 @@
     { "name": "aero-sandbox", "binding": "SANDBOX", "class_name": "SandboxWorkflow" }
   ],
   "observability": { "enabled": true },
-  "vars": { "AERO_CONSUMER_SCRIPT": "aero-webhook-lab" }
+  "vars": { "AERO_CONSUMER_SCRIPT": "cf-ai-aero" }
 }

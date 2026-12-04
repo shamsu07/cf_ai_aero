@@ -45,7 +45,7 @@ npx wrangler login
 npm run deploy
 ```
 
-Wrangler provisions the bindings from [wrangler.jsonc](wrangler.jsonc). If deploying through Workers Builds, import the repository, keep the Worker name `aero-webhook-lab`, and deploy with `npm run deploy`.
+Wrangler provisions the bindings from [wrangler.jsonc](wrangler.jsonc). If deploying through Workers Builds, import the repository, keep the Worker name `cf-ai-aero`, and deploy with `npm run deploy`.
 
 For local runtime development use `npm run dev` after signing in. Wrangler connects the Workers AI binding to Cloudflare. The integration test substitutes a deterministic model fixture and runs the Agent and Workflow locally without account credentials.
 

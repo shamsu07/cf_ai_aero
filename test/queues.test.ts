@@ -46,8 +46,8 @@ test("consumer verification compares the retry count and dead-letter target", as
     }
     return response(settings ? [settings] : []);
   });
-  await client.ensureConsumer(queue, deadLetter, "aero-webhook-lab", 2);
-  await assert.rejects(() => client.ensureConsumer(queue, deadLetter, "aero-webhook-lab", 1), /unexpected consumer/);
+  await client.ensureConsumer(queue, deadLetter, "fixture-consumer", 2);
+  await assert.rejects(() => client.ensureConsumer(queue, deadLetter, "fixture-consumer", 1), /unexpected consumer/);
 });
 
 test("cleanup verifies identity before issuing a delete", async () => {
