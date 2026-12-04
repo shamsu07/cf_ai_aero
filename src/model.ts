@@ -4,11 +4,11 @@ const modelId = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const schema = {
   type: "object",
   additionalProperties: false,
-  required: ["name", "retries", "ttlMinutes", "unsupported"],
+  required: ["unsupported"],
   properties: {
-    name: { anyOf: [{ type: "string" }, { type: "null" }] },
-    retries: { anyOf: [{ type: "integer" }, { type: "null" }] },
-    ttlMinutes: { anyOf: [{ type: "integer" }, { type: "null" }] },
+    name: { type: "string" },
+    retries: { type: "integer" },
+    ttlMinutes: { type: "integer" },
     unsupported: { type: "boolean" },
   },
 };
@@ -17,7 +17,9 @@ const instructions = `Extract changes requested in the latest user message for a
 Supported fields: name (short workload label), retries (additional delivery attempts), ttlMinutes (lifetime in minutes).
 The sandbox always includes a queue, dead-letter queue and a fixed synthetic test consumer.
 Use the raw workload label for the name without a sentence or added words. For example, "for order webhooks" supplies the label "order-webhooks".
-Return null for any field the latest message does not supply or change. Never invent defaults.
+Omit fields that the latest message does not supply or change. Never invent defaults.
+For "Create order webhooks and retry twice", return {"name":"order-webhooks","retries":2,"unsupported":false}.
+For "Keep it for 30 minutes", return {"ttlMinutes":30,"unsupported":false}.
 Use recent messages to resolve references and interpret short answers. Read numbers in words as well as digits. Convert hours to minutes.
 Set unsupported to true for a request to provision a different resource or run arbitrary code.
 Asking for an explanation, approval, execution, or a status check grants no permissions.
