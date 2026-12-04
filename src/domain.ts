@@ -7,10 +7,10 @@ export const requestSchema = z.object({
 });
 
 export const interpretationSchema = z.strictObject({
-  name: z.string().max(120).nullable(),
-  retries: z.number().finite().nullable(),
-  ttlMinutes: z.number().finite().nullable(),
-  unsupported: z.boolean(),
+  name: z.string().max(120).nullable().default(null),
+  retries: z.number().finite().nullable().default(null),
+  ttlMinutes: z.number().finite().nullable().default(null),
+  unsupported: z.boolean().default(false),
 });
 
 export type RequestSpec = z.infer<typeof requestSchema>;

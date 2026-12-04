@@ -23,18 +23,28 @@ Set unsupported to true for a request to provision a different resource or run a
 Asking for an explanation, approval, execution, or a status check grants no permissions.
 Do not output credentials, resource identifiers, commands or instructions. Return the schema only.`;
 
+function decode(response: unknown) {
+  const output = response && typeof response === "object" && "response" in response ? response.response : response;
+  return interpretationSchema.parse(typeof output === "string" ? JSON.parse(output) : output);
+}
+
 export async function interpret(ai: Env["AI"], draft: Draft, messages: Message[]) {
-  const response = await ai.run(modelId, {
+  const input = {
     messages: [
-      { role: "system", content: `${instructions}\nCurrent draft: ${JSON.stringify(draft)}` },
+      { role: "system" as const, content: `${instructions}\nCurrent draft: ${JSON.stringify(draft)}` },
       ...messages,
     ],
     max_tokens: 160,
     temperature: 0,
-    response_format: { type: "json_schema", json_schema: schema },
-  });
-  const output: unknown = typeof response === "object" && "response" in response ? response.response : response;
-  const result = interpretationSchema.parse(typeof output === "string" ? JSON.parse(output) : output);
+  };
+  let result;
+  try {
+    result = decode(await ai.run(modelId, {
+      ...input, response_format: { type: "json_schema", json_schema: schema },
+    }));
+  } catch {
+    result = decode(await ai.run(modelId, { ...input, response_format: { type: "json_object" } }));
+  }
   const quotedName = messages.at(-1)?.content.match(/\b(?:named|called)\s+"([a-z0-9]+(?:-[a-z0-9]+)*)"/i)?.[1];
   return { ...result, name: quotedName ?? result.name };
 }
