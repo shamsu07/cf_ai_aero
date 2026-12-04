@@ -16,8 +16,9 @@ const schema = {
 const instructions = `Extract changes requested in the latest user message for a webhook retry sandbox.
 Supported fields: name (short workload label), retries (additional delivery attempts), ttlMinutes (lifetime in minutes).
 The sandbox always includes a queue, dead-letter queue and a fixed synthetic test consumer.
+Use an explicit workload label as the name when one is given. For example, "for order webhooks" supplies the label "order-webhooks".
 Return null for any field the latest message does not supply or change. Never invent defaults.
-Use recent messages to resolve references and interpret short answers. Convert hours to minutes.
+Use recent messages to resolve references and interpret short answers. Read numbers in words as well as digits. Convert hours to minutes.
 Set unsupported to true for a request to provision a different resource or run arbitrary code.
 Asking for an explanation, approval, execution, or a status check grants no permissions.
 Do not output credentials, resource identifiers, commands or instructions. Return the schema only.`;
