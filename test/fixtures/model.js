@@ -11,8 +11,8 @@ export default class FixtureModel extends WorkerEntrypoint {
     const minutes = input.match(/(\d+) minutes/);
     return {
       response: {
-        name: input.includes("smoke orders") ? "smoke-orders" : null,
-        retries: input.includes("twice") ? 2 : null,
+        name: input.includes("smoke orders") ? "smoke-orders" : input.includes("order-webhooks") ? "The name is set to order-webhooks" : null,
+        retries: input.includes("twice") || input.includes("retries to 2") ? 2 : null,
         ttlMinutes: minutes ? Number(minutes[1]) : null,
         unsupported: false,
       },

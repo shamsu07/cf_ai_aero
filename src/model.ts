@@ -16,7 +16,7 @@ const schema = {
 const instructions = `Extract changes requested in the latest user message for a webhook retry sandbox.
 Supported fields: name (short workload label), retries (additional delivery attempts), ttlMinutes (lifetime in minutes).
 The sandbox always includes a queue, dead-letter queue and a fixed synthetic test consumer.
-Use an explicit workload label as the name when one is given. For example, "for order webhooks" supplies the label "order-webhooks".
+Use the raw workload label for the name without a sentence or added words. For example, "for order webhooks" supplies the label "order-webhooks".
 Return null for any field the latest message does not supply or change. Never invent defaults.
 Use recent messages to resolve references and interpret short answers. Read numbers in words as well as digits. Convert hours to minutes.
 Set unsupported to true for a request to provision a different resource or run arbitrary code.
@@ -34,5 +34,7 @@ export async function interpret(ai: Env["AI"], draft: Draft, messages: Message[]
     response_format: { type: "json_schema", json_schema: schema },
   });
   const output: unknown = typeof response === "object" && "response" in response ? response.response : response;
-  return interpretationSchema.parse(typeof output === "string" ? JSON.parse(output) : output);
+  const result = interpretationSchema.parse(typeof output === "string" ? JSON.parse(output) : output);
+  const quotedName = messages.at(-1)?.content.match(/\b(?:named|called)\s+"([a-z0-9]+(?:-[a-z0-9]+)*)"/i)?.[1];
+  return { ...result, name: quotedName ?? result.name };
 }

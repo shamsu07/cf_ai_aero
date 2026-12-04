@@ -163,7 +163,7 @@ prompt.addEventListener("keydown", (event) => {
   }
 });
 byId("sample").addEventListener("click", () => {
-  prompt.value = "Create a webhook sandbox named order-webhooks. Set retries to 2 and lifetime to 15 minutes.";
+  prompt.value = 'Create a webhook sandbox named "order-webhooks". Set retries to 2 and lifetime to 15 minutes.';
   prompt.focus();
 });
 byId("operator-button").addEventListener("click", () => {

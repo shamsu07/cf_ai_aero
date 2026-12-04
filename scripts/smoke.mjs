@@ -38,6 +38,14 @@ async function until(description, predicate) {
 
 try {
   await request("lab");
+  const example = await request("chat", {
+    message: 'Create a webhook sandbox named "order-webhooks". Set retries to 2 and lifetime to 15 minutes.',
+  });
+  assert.equal(example.plan?.name, "order-webhooks", JSON.stringify(example.draft));
+  assert.equal(example.plan?.retries, 2);
+  assert.equal(example.plan?.ttlMinutes, 15);
+  cookie = undefined;
+  await request("lab");
   const draft = await request("chat", { message: "Create a webhook sandbox for smoke orders. Retry failed events twice." });
   assert.equal(draft.plan, null, JSON.stringify(draft));
   const complete = await request("chat", { message: "Keep it for 5 minutes." });
