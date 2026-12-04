@@ -1,6 +1,7 @@
 import { interpretationSchema, type Draft, type Message } from "./domain.ts";
 
 const modelId = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const fallbackModelId = "@cf/meta/llama-3.1-8b-instruct";
 const schema = {
   type: "object",
   additionalProperties: false,
@@ -27,7 +28,10 @@ Do not output credentials, resource identifiers, commands or instructions. Retur
 
 function decode(response: unknown) {
   const output = response && typeof response === "object" && "response" in response ? response.response : response;
-  return interpretationSchema.parse(typeof output === "string" ? JSON.parse(output) : output);
+  if (typeof output !== "string") return interpretationSchema.parse(output);
+  const text = output.trim();
+  const json = /^\x60{3}(?:json)?\s*([\s\S]+?)\s*\x60{3}$/i.exec(text)?.[1] ?? text;
+  return interpretationSchema.parse(JSON.parse(json));
 }
 
 export async function interpret(ai: Env["AI"], draft: Draft, messages: Message[]) {
@@ -45,7 +49,7 @@ export async function interpret(ai: Env["AI"], draft: Draft, messages: Message[]
       ...input, response_format: { type: "json_schema", json_schema: schema },
     }));
   } catch {
-    result = decode(await ai.run(modelId, { ...input, response_format: { type: "json_object" } }));
+    result = decode(await ai.run(fallbackModelId, input));
   }
   const quotedName = messages.at(-1)?.content.match(/\b(?:named|called)\s+"([a-z0-9]+(?:-[a-z0-9]+)*)"/i)?.[1];
   return { ...result, name: quotedName ?? result.name };

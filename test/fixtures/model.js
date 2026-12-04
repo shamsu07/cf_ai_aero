@@ -6,11 +6,14 @@ export default class FixtureModel extends WorkerEntrypoint {
   }
 
   run(model, { messages, response_format }) {
-    if (model !== "@cf/meta/llama-3.3-70b-instruct-fp8-fast") throw new Error("Unexpected model");
     const input = messages.at(-1).content;
     if (input.includes("smoke orders") && response_format?.type === "json_schema") {
       return { response: "Invalid structured output" };
     }
+    if (model === "@cf/meta/llama-3.1-8b-instruct") {
+      return { response: "\x60\x60\x60json\n{\"name\":\"smoke-orders\",\"retries\":2}\n\x60\x60\x60" };
+    }
+    if (model !== "@cf/meta/llama-3.3-70b-instruct-fp8-fast") throw new Error("Unexpected model");
     const minutes = input.match(/(\d+) minutes/);
     return {
       response: {

@@ -6,7 +6,7 @@ export const requestSchema = z.object({
   ttlMinutes: z.number().int().min(2).max(120),
 });
 
-export const interpretationSchema = z.strictObject({
+export const interpretationSchema = z.object({
   name: z.string().max(120).nullable().default(null),
   retries: z.number().finite().nullable().default(null),
   ttlMinutes: z.number().finite().nullable().default(null),

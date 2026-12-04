@@ -28,7 +28,7 @@ Browser -> Worker API -> LabAgent (Durable Object + SQLite) -> Workers AI
           test event -> primary queue -> Worker consumer -> dead-letter queue
 ```
 
-- **Conversation and policy.** Llama 3.3 extracts a candidate update. TypeScript validates the fields and creates a resource plan from a fixed template. The chat route has no provider mutation. The model sees no operator credential.
+- **Conversation and policy.** Llama 3.3 extracts a candidate update. If its response fails, Aero makes one fallback call to Llama 3.1 on Workers AI. TypeScript validates the resulting fields and creates a resource plan from a fixed template. The chat route has no provider mutation. The model sees no operator credential.
 - **Approval and memory.** The browser's opaque cookie selects an isolated Agent. SQLite stores the bounded conversation, draft, approved revision, resource IDs, and timeline. An approval authorizes a specific revision. Repeated approvals refer to the same Workflow ID.
 - **Reconciliation.** Names include an unguessable revision ID. The Workflow first checks for collisions, records a write intent before creation, and uses the same name on retry. A response lost after creation can be recovered by looking up the reserved name. The consumer's script, retry count, and dead-letter target are checked before the run becomes ready.
 - **Delivery evidence.** Three fixed test cases use synthetic events with correlation IDs. The consumer records attempts and requests redelivery for intentional failures. Dead-letter status requires a matching record from Cloudflare in live mode.
