@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aero-webhook-lab",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "LAB", "class_name": "LabAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LabAgent"] }],
+  "workflows": [
+    { "name": "aero-sandbox", "binding": "SANDBOX", "class_name": "SandboxWorkflow" }
+  ],
+  "observability": { "enabled": true },
+  "vars": { "AERO_CONSUMER_SCRIPT": "aero-webhook-lab" }
+}
