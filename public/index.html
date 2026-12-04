@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161d1b">
+  <meta name="description" content="Provision temporary webhook queues on Cloudflare and verify retry and dead-letter behavior.">
+  <title>Aero · Webhook lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">A</span><span>Aero<span class="brand-suffix"> / Webhook lab</span></span></div>
+    <button id="operator-button" class="quiet" type="button" aria-controls="operator" aria-expanded="false">Operator access</button>
+  </header>
+  <section id="operator" hidden class="operator" aria-label="Operator access">
+    <label for="operator-key">Live Cloudflare operator key</label>
+    <input id="operator-key" type="password" autocomplete="off" maxlength="128">
+    <label class="check"><input id="live" type="checkbox"> Use live Cloudflare queues</label>
+  </section>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Webhook lab</h1>
+        <p>Provision a temporary queue and verify what happens when delivery fails.</p>
+      </div>
+      <span id="mode" class="mode"><span class="signal"></span> Simulation</span>
+    </div>
+    <div class="workspace">
+      <section class="panel conversation" aria-labelledby="conversation-heading">
+        <div class="panel-heading">
+          <h2 id="conversation-heading">Conversation</h2>
+          <span class="meta">Workers AI</span>
+        </div>
+        <div id="messages" class="messages" role="log" aria-label="Conversation messages">
+          <div class="welcome">
+            <strong>What do you want to test?</strong>
+            <p>Describe the workload, how many times to retry failed events, and how long to keep the sandbox.</p>
+            <button id="sample" class="example" type="button">Use the order webhooks example <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+        <form id="chat" class="composer">
+          <label class="sr-only" for="prompt">Describe your sandbox</label>
+          <textarea id="prompt" name="prompt" rows="2" maxlength="600" placeholder="Set up a queue for …" required></textarea>
+          <button id="send" class="primary" type="submit" disabled>Send <span aria-hidden="true">↑</span></button>
+        </form>
+      </section>
+      <section class="panel inspector" aria-labelledby="inspector-heading">
+        <div class="panel-heading">
+          <h2 id="inspector-heading">Sandbox</h2>
+          <span id="phase" class="meta">Waiting for a plan</span>
+        </div>
+        <div class="inspector-body">
+          <section id="plan" class="plan" aria-label="Deployment plan">
+            <p class="empty">Your deployment plan will appear here for approval.</p>
+          </section>
+          <div id="plan-actions" class="plan-actions" hidden>
+            <label class="check"><input id="inject" type="checkbox"> Demonstrate a lost provisioning response</label>
+            <button class="primary" id="approve" type="button">Approve &amp; deploy</button>
+          </div>
+          <section id="tests" class="tests" hidden aria-labelledby="tests-heading">
+            <h3 id="tests-heading">Test delivery</h3>
+            <div class="test-controls">
+              <button type="button" data-scenario="success">Succeed</button>
+              <button type="button" data-scenario="retry">Recover after retry</button>
+              <button type="button" data-scenario="fail">Always fail</button>
+            </div>
+            <div id="test-results"></div>
+          </section>
+          <section id="run" class="run" hidden aria-labelledby="run-heading">
+            <div class="run-heading">
+              <h3 id="run-heading">Run timeline</h3>
+              <button id="cleanup" class="secondary danger" type="button" hidden>Tear down</button>
+            </div>
+            <ol id="timeline" class="timeline"></ol>
+          </section>
+        </div>
+      </section>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+</body>
+</html>
